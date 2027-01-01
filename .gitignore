@@ -1,0 +1,36 @@
+# Cargo build output, test snapshots and profiling data
+/target/
+/snapshots/
+**/*.rs.bk
+*.profraw
+*.profdata
+/coverage/
+# This is an application. Keep the exact dependency versions in Git.
+!/Cargo.lock
+
+# makepkg staging directories, packages and build logs
+/arch/pkg/
+/arch/src/
+/arch/*.pkg.tar*
+/arch/*.src.tar*
+/arch/*.log
+/arch/*.part
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+/.cargo/credentials
+/.cargo/credentials.toml
+/.aws/
+/.codex/
+/.agents/
+
+# Editor and desktop files
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

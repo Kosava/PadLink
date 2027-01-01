@@ -1,0 +1,22 @@
+# Local build from the adjacent PadLink checkout, for this host's kernel.
+pkgname=padlink
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Xbox Wireless accessory pairing and tray monitor'
+arch=('x86_64')
+source "$startdir/xone-deps.sh"
+depends=("$driver" "$firmware" "$headers" 'fontconfig' 'glibc' 'libgcc'
+         'libxkbcommon' 'libx11' 'libxcb' 'wayland' 'kmod' 'polkit')
+makedepends=('cargo')
+
+build() {
+    cd "$startdir/.."
+    cargo build --release --locked --target-dir target
+}
+
+package() {
+    cd "$startdir/.."
+    install -Dm755 target/release/padlink "$pkgdir/usr/bin/padlink"
+    install -Dm644 ui/padlink.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.padlink.PadLink.svg"
+    install -Dm644 ui/io.padlink.PadLink.desktop "$pkgdir/usr/share/applications/io.padlink.PadLink.desktop"
+}

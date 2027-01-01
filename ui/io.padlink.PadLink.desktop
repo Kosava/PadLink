@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Application
+Name=PadLink
+Comment=Pair and monitor Xbox wireless accessories
+Comment[de]=Drahtloses Xbox-Zubehör koppeln und überwachen
+Comment[fr]=Jumeler et surveiller les accessoires Xbox sans fil
+Comment[pt]=Emparelhar e monitorizar acessórios Xbox sem fios
+Comment[es]=Emparejar y supervisar accesorios Xbox inalámbricos
+Comment[pl]=Parowanie i monitorowanie bezprzewodowych akcesoriów Xbox
+Comment[cs]=Párování a sledování bezdrátového příslušenství Xbox
+Comment[hu]=Vezeték nélküli Xbox-eszközök párosítása és figyelése
+Comment[sr@latin]=Uparivanje i praćenje bežičnih Xbox uređaja
+Exec=padlink
+Icon=io.padlink.PadLink
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=Xbox;Gamepad;Wireless;Controller;Headset;Kontroler;
+Actions=Tray;
+
+[Desktop Action Tray]
+Name=Start in system tray
+Name[de]=Im Infobereich starten
+Name[fr]=Démarrer dans la zone de notification
+Name[pt]=Iniciar na área de notificação
+Name[es]=Iniciar en la bandeja del sistema
+Name[pl]=Uruchom w zasobniku systemowym
+Name[cs]=Spustit v oznamovací oblasti
+Name[hu]=Indítás a tálcán
+Name[sr@latin]=Pokreni u sistemskoj traci
+Exec=padlink --tray

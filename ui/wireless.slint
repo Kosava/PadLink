@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// The lamp on the illustrated controller follows the adapter state.
+component KeyCap inherits Rectangle {
+    in property <color> tint;
+    width: 32px; height: 32px; border-radius: 16px;
+    background: #14252b;
+    Rectangle {
+        x: 2px; y: 0px; width: 28px; height: 29px; border-radius: 14px;
+        background: root.tint.darker(40%);
+    }
+    Rectangle {
+        x: 2px; y: -2px; width: 28px; height: 27px; border-radius: 14px;
+        background: @linear-gradient(150deg, root.tint.brighter(25%), root.tint);
+        border-width: 1px; border-color: #ffffff66;
+    }
+}
+
+export component WirelessPad inherits Rectangle {
+    in property <color> lamp;
+    width: 246px; height: 120px;
+    // A compact two-button pad with a recessed face and twin shoulders.
+    for offset in [28px, 165px]: Rectangle {
+        x: offset; y: -6px; width: 53px; height: 18px; border-radius: 8px;
+        background: @linear-gradient(175deg, #69837d, #142523 55%);
+    }
+    Rectangle {
+        x: 0px; y: 14px; width: 246px; height: 116px; border-radius: 53px;
+        background: #0b151780;
+    }
+    Rectangle {
+        x: 0px; y: 8px; width: 246px; height: 115px; border-radius: 53px;
+        background: @linear-gradient(90deg, #51696a, #a5b7b1 14%, #788f86 86%, #3d5750);
+    }
+    Rectangle {
+        x: 0px; y: 0px; width: 246px; height: 116px; border-radius: 53px;
+        background: @linear-gradient(154deg, #fbfffb, #e4efe7 55%, #adc3ba);
+        border-width: 1px; border-color: #ffffffaa;
+    }
+    Rectangle {
+        x: 8px; y: 8px; width: 230px; height: 93px; border-radius: 46px;
+        background: @linear-gradient(140deg, #364c51, #162a2b);
+        border-width: 2px; border-color: #849e96;
+    }
+    Rectangle {
+        x: 17px; y: 17px; width: 75px; height: 75px; border-radius: 38px;
+        background: @linear-gradient(135deg, #0a191a, #4b6460);
+        border-width: 1px; border-color: #617a7466;
+        for item in [
+            {w: 56px, h: 19px, dy: 2px, tint: #0b1718},
+            {w: 19px, h: 56px, dy: 2px, tint: #0b1718},
+            {w: 55px, h: 18px, dy: -1px, tint: #d8e6df},
+            {w: 18px, h: 55px, dy: -1px, tint: #d8e6df}
+        ]: Rectangle {
+            width: item.w; height: item.h; border-radius: 4px;
+            x: (parent.width - self.width)/2; y: (parent.height - self.height)/2 + item.dy;
+            background: item.tint;
+        }
+        Rectangle { width: 12px; height: 12px; border-radius: 6px; background: #b9cec3; }
+    }
+    Image { x: 108px; y: 22px; width: 30px; height: 30px; source: @image-url("padlink.svg"); }
+    for i in 2: Rectangle {
+        x: 99px + i * 26px; y: 67px; width: 21px; height: 8px; border-radius: 4px;
+        background: #102023;
+        Rectangle { y: -1px; width: 19px; height: 6px; border-radius: 3px; background: #859f9c; }
+    }
+    KeyCap { x: 156px; y: 51px; tint: #86edb6; }
+    KeyCap { x: 192px; y: 28px; tint: #ffaf66; }
+    Rectangle {
+        x: 108px; y: 104px; width: 30px; height: 6px; border-radius: 3px; background: #485c58;
+        Rectangle { width: 24px; height: 3px; border-radius: 2px; background: root.lamp; }
+    }
+}

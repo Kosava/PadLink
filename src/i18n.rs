@@ -11,6 +11,14 @@ use std::{
 pub struct Language {
     pub code: &'static str,
     pub name: &'static str,
+    pub about: &'static str,
+    pub wireless: &'static str,
+    pub license: &'static str,
+    pub notices: &'static str,
+    pub source: &'static str,
+    pub back: &'static str,
+    pub rights: &'static str,
+    pub independent: &'static str,
     pub notifications_on: &'static str,
     pub notifications_off: &'static str,
     pub settings: &'static str,
@@ -103,6 +111,14 @@ pub static LANGUAGES: [Language; 9] = [
 impl Language {
     pub fn labels(&self) -> Labels {
         Labels {
+            about: self.about.into(),
+            wireless: self.wireless.into(),
+            license: self.license.into(),
+            notices: self.notices.into(),
+            source: self.source.into(),
+            back: self.back.into(),
+            rights: self.rights.into(),
+            independent: self.independent.into(),
             notifications_on: self.notifications_on.into(),
             notifications_off: self.notifications_off.into(),
             settings: self.settings.into(),

@@ -11,6 +11,22 @@ use std::{cell::RefCell, collections::VecDeque, path::PathBuf, rc::Rc, thread, t
 
 slint::include_modules!();
 
+const LICENSE: &str = include_str!("../LICENSE");
+const NOTICES: &str = include_str!("../THIRD-PARTY-NOTICES.txt");
+
+fn configure_about(ui: &Dashboard) {
+    ui.set_version(env!("CARGO_PKG_VERSION").into());
+    ui.set_repository(env!("CARGO_PKG_REPOSITORY").into());
+    ui.on_legal_document(|third_party| {
+        let text = if third_party { NOTICES } else { LICENSE };
+        let lines = text
+            .lines()
+            .map(slint::SharedString::from)
+            .collect::<Vec<_>>();
+        Rc::new(VecModel::from(lines)).into()
+    });
+}
+
 fn language(ui: &Dashboard) -> &'static Language {
     &LANGUAGES[ui.get_language_index() as usize]
 }
@@ -28,7 +44,7 @@ fn display(ui: &Dashboard, state: &State, system: &System) {
     ui.set_headline(lang.message(&state.status()).into());
     ui.set_adapter(match adapter {
         None => lang.no_adapter.into(),
-        Some(a) => format!("Xbox Wireless  ·  045e:{}", a.product).into(),
+        Some(a) => format!("USB  ·  045e:{}", a.product).into(),
     });
     ui.set_driver(
         if bound {
@@ -190,29 +206,45 @@ fn notice(ui: &Dashboard, text: &'static str) {
     });
 }
 
+fn print_output(text: &str) -> Result<(), Box<dyn std::error::Error>> {
+    use std::io::{self, Write};
+    // A pager may exit before it has read the entire document.
+    match io::stdout().lock().write_all(text.as_bytes()) {
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        result => Ok(result?),
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let arg = std::env::args().nth(1);
+    match arg.as_deref() {
+        Some("--license") => return print_output(LICENSE),
+        Some("--notices") => return print_output(NOTICES),
+        Some("--status" | "--tray") | None => (),
+        _ => return print_output("padlink [--tray | --status | --license | --notices]\n"),
+    }
     let state = State::scan();
     let system = System::check(state.0.as_ref());
     let path = i18n::preference_path();
     let index = i18n::load(path.as_deref());
     let lang = &LANGUAGES[index];
-    let tray_only = match std::env::args().nth(1).as_deref() {
-        Some("--status") => {
-            println!("{}", lang.message(&state.status()));
-            for device in state.devices() {
-                println!("{}  {}", lang.device(device), lang.power(device.battery));
-            }
-            println!("{system:#?}\n{state:#?}");
-            return Ok(());
+    if arg.as_deref() == Some("--status") {
+        use std::fmt::Write;
+        let mut report = format!("{}\n", lang.message(&state.status()));
+        for device in state.devices() {
+            writeln!(
+                report,
+                "{}  {}",
+                lang.device(device),
+                lang.power(device.battery)
+            )?;
         }
-        Some("--tray") => true,
-        None => false,
-        _ => {
-            println!("padlink [--tray | --status]");
-            return Ok(());
-        }
-    };
+        writeln!(report, "{system:#?}\n{state:#?}")?;
+        return print_output(&report);
+    }
+    let tray_only = arg.as_deref() == Some("--tray");
     let ui = Dashboard::new()?;
+    configure_about(&ui);
     let bus = match desktop::register(ui.as_weak(), tray_only) {
         Ok(Some(bus)) => Some(bus),
         Ok(None) => return Ok(()),

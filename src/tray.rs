@@ -130,6 +130,7 @@ impl Tray for Indicator {
                 enabled: self.state.pairing().is_some(),
                 activate: Box::new(|s: &mut Self| {
                     let _ = s.ui.upgrade_in_event_loop(|ui| {
+                        ui.set_about(false);
                         ui.set_setup(false);
                         ui.invoke_request_pairing();
                         show(ui);

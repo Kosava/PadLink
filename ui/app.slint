@@ -1,7 +1,16 @@
-import { ListView, ComboBox, Palette } from "std-widgets.slint";
+import { ListView, ComboBox, Palette, AboutSlint } from "std-widgets.slint";
+import { WirelessPad } from "wireless.slint";
 export struct Event { stamp: string, message: string }
 
 export struct Labels {
+    about: string,
+    wireless: string,
+    license: string,
+    notices: string,
+    source: string,
+    back: string,
+    rights: string,
+    independent: string,
     notifications-on: string,
     notifications-off: string,
     settings: string,
@@ -141,6 +150,10 @@ export component Dashboard inherits Window {
     in property <bool> firmware;
     in property <string> install-command;
     in-out property <bool> setup;
+    in-out property <bool> about;
+    in property <string> version;
+    in property <string> repository;
+    callback legal-document(bool) -> [string];
     callback toggle-notifications();
     callback request-pairing();
     callback install();
@@ -149,16 +162,21 @@ export component Dashboard inherits Window {
     Image { x: 24px; y: 17px; width: 38px; height: 38px; source: @image-url("padlink.svg"); }
     Text { x: 72px; y: 20px; text: "PadLink"; color: #f4f7f6; font-size: 24px; font-weight: 800; }
     Action {
+        x: 178px; y: 18px; width: 114px;
+        label: root.about ? root.tr.overview : root.tr.about;
+        pressed => { root.setup = false; root.about = !root.about; }
+    }
+    Action {
         x: 302px; width: 204px; y: 18px;
         label: root.notifications ? root.tr.notifications-on : root.tr.notifications-off;
         pressed => { root.toggle-notifications(); }
     }
     Action {
         x: 516px; y: 18px; width: 144px; label: root.setup ? root.tr.overview : root.tr.settings;
-        pressed => { root.setup = !root.setup; }
+        pressed => { root.about = false; root.setup = !root.setup; }
     }
 
-    if !setup: Rectangle {
+    if !setup && !about: Rectangle {
         x: 24px; y: 72px; width: 636px; height: 534px;
         Rectangle {
             y: 0px; width: 100%; height: 208px; border-radius: 16px; clip: true;
@@ -167,12 +185,15 @@ export component Dashboard inherits Window {
                 x: 479px - size/2; y: 103px - size/2; width: size; height: size; border-radius: size/2;
                 border-width: 1px; border-color: #96ffab1c;
             }
-            Image { x: 333px; y: 5px; width: 287px; height: 194px; source: @image-url("controller.svg"); }
-            Rectangle {
-                x: 23px; y: 25px; height: 8px; width: 8px; border-radius: 4px;
-                background: root.connected || root.pairing ? #95f59f : root.plugged ? #ffca80 : #9ba8ad;
+            WirelessPad {
+                x: 355px; y: 40px;
+                lamp: indicator.background;
             }
-            Caption { x: 40px; y: 21px; text: "XBOX WIRELESS"; color: #c4d7cf; }
+            indicator := Rectangle {
+                x: 23px; y: 25px; height: 8px; width: 8px; border-radius: 4px;
+                background: root.pairing ? #63caff : root.connected ? #95f59f : root.plugged ? #ffca80 : #9ba8ad;
+            }
+            Caption { x: 40px; y: 21px; text: root.tr.wireless; color: #c4d7cf; }
             Text {
                 x: 22px; y: 46px; width: 332px; text: root.headline; color: #f5faf7;
                 font-weight: 750; font-size: 24px; overflow: elide;
@@ -254,6 +275,59 @@ export component Dashboard inherits Window {
                 height: 30px; width: 100%;
                 Text { x: 1px; text: entry.stamp; font-size: 13px; color: #88989f; }
                 Text { x: 85px; width: parent.width - 92px; text: entry.message; overflow: elide; color: #d8dee2; font-size: 14px; }
+            }
+        }
+    }
+
+    if about: info := Rectangle {
+        x: 24px; y: 72px; width: 636px; height: 524px;
+        property <[string]> lines;
+        property <string> heading;
+        if info.lines.length == 0: Panel {
+            width: 100%; height: 100%;
+            Image { x: 24px; y: 20px; width: 52px; height: 52px; source: @image-url("padlink.svg"); }
+            Text {
+                x: 92px; y: 19px; text: "PadLink  " + root.version;
+                color: #f4f7f6; font-size: 23px; font-weight: 750;
+            }
+            Text { x: 92px; y: 52px; text: "© 2027 PadLink contributors"; color: #a4b0b7; }
+            Caption { x: 26px; y: 100px; text: "GNU GPL 3.0"; color: #95f59f; }
+            Text {
+                x: 26px; y: 124px; width: 584px; height: 76px; text: root.tr.rights;
+                color: #e2ece8; wrap: word-wrap; vertical-alignment: top;
+            }
+            Action {
+                x: 26px; y: 205px; width: 138px; primary: true; label: root.tr.license;
+                pressed => { info.heading = root.tr.license; info.lines = root.legal-document(false); }
+            }
+            Action {
+                x: 174px; y: 205px; width: 252px; label: root.tr.notices;
+                pressed => { info.heading = root.tr.notices; info.lines = root.legal-document(true); }
+            }
+            Action {
+                x: 436px; y: 205px; width: 174px; label: root.tr.source + " ↗";
+                pressed => { Platform.open-url(root.repository); }
+            }
+            Rectangle { x: 26px; y: 268px; width: 584px; height: 1px; background: #354149; }
+            Text {
+                x: 26px; y: 294px; width: 584px; height: 82px; text: root.tr.independent;
+                color: #c3d2cd; wrap: word-wrap; vertical-alignment: top;
+            }
+            AboutSlint { x: 211px; y: 372px; width: 214px; height: 146px; }
+        }
+        if info.lines.length > 0: Rectangle {
+            width: 100%; height: 100%;
+            Action {
+                x: 0px; y: 0px; width: 124px; label: root.tr.back;
+                pressed => { info.lines = []; }
+            }
+            Text { x: 140px; y: 5px; text: info.heading; color: #eef5f0; font-size: 19px; }
+            ListView {
+                x: 0px; y: 52px; width: 100%; height: parent.height - 52px;
+                for line in info.lines: Text {
+                    width: parent.width - 12px; height: max(17px, self.preferred-height);
+                    text: line; font-size: 13px; color: #dfe6e9; wrap: word-wrap;
+                }
             }
         }
     }

@@ -37,6 +37,7 @@ fn render_dashboard_and_tray() {
     })))
     .unwrap();
     let ui = Dashboard::new().unwrap();
+    configure_about(&ui);
     let monitor = Rc::new(RefCell::new(Monitor::new(State::default(), system())));
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("language");
@@ -97,13 +98,13 @@ fn render_dashboard_and_tray() {
     let gamepad = Device {
         id: "input0".into(),
         kind: Kind::Gamepad,
-        name: "Microsoft Xbox Controller".into(),
+        name: "Wireless Gamepad".into(),
         battery: Some(Battery::Normal),
     };
     let headset = Device {
         id: "gip1.0".into(),
         kind: Kind::Headset,
-        name: "Microsoft Xbox Headset".into(),
+        name: "Stereo Headset".into(),
         battery: Some(Battery::Percent(14)),
     };
     let mut state = State(Some(Adapter {
@@ -125,12 +126,29 @@ fn render_dashboard_and_tray() {
         "Battery · Medium"
     );
     capture("connected.png");
+    click(213., 36.);
+    assert!(ui.get_about());
+    assert_eq!(ui.get_version(), env!("CARGO_PKG_VERSION"));
+    assert_eq!(ui.get_repository(), env!("CARGO_PKG_REPOSITORY"));
+    for (third_party, text) in [(false, LICENSE), (true, NOTICES)] {
+        let rows = ui.invoke_legal_document(third_party);
+        assert_eq!(rows.row_count(), text.lines().count());
+        assert!(rows.iter().zip(text.lines()).all(|(row, line)| row == line));
+    }
+    capture("about.png");
+    click(109., 296.);
+    capture("license.png");
+    click(85., 90.);
+    click(300., 296.);
+    capture("notices.png");
+    click(213., 36.);
+    assert!(!ui.get_about());
     state.0.as_mut().unwrap().devices.extend([
         headset.clone(),
         Device {
             id: "input1".into(),
             kind: Kind::Chatpad,
-            name: "Microsoft Xbox Chatpad".into(),
+            name: "Compact QWERTY".into(),
             battery: None,
         },
     ]);
@@ -161,6 +179,9 @@ fn render_dashboard_and_tray() {
         ui.set_setup(true);
         capture(&format!("settings-{}.png", lang.code));
         ui.set_setup(false);
+        ui.set_about(true);
+        capture(&format!("about-{}.png", lang.code));
+        ui.set_about(false);
     }
     assert_eq!(ui.get_tr().settings, "Podešavanje");
     ui.invoke_choose_language(-1);

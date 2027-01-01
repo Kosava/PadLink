@@ -1,7 +1,10 @@
 [package]
 name = "padlink"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
+license = "GPL-3.0-only"
+repository = "https://github.com/Kosava/PadLink"
+description = "Pair and monitor wireless game controllers and accessories on Linux using xone"
 
 [dependencies]
 slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-18"] }

@@ -26,6 +26,7 @@ case "${1:-}" in
 esac
 install -Dm755 target/release/padlink "$bin"
 install -Dm644 ui/padlink.svg "$data/icons/hicolor/scalable/apps/io.padlink.PadLink.svg"
+install -Dm644 -t "$data/licenses/padlink" LICENSE THIRD-PARTY-NOTICES.txt
 mkdir -p "$data/applications"
 sed "s|^Exec=padlink|Exec=\"$bin\"|" ui/io.padlink.PadLink.desktop > "$entry"
 echo "Instaliran PadLink u $bin"

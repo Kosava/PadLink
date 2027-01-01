@@ -4,8 +4,10 @@
 
 Upari Xbox kontrolere i dodatke na Linuxu, pa iz sistemske trake prati vezu i stanje baterije svakog uređaja. PadLink koristi [drajver xone](https://github.com/dlundqvist/xone) i Microsoft Xbox Wireless Adapter.
 
+**PadLink je nezavisan, nezvaničan projekat.** Nije povezan sa kompanijom Microsoft Corporation, koja ga ne sponzoriše niti ga je zvanično odobrila.
+
 <p align="center">
-  <a href="docs/images/devices-sr-Latn.png"><img src="docs/images/devices-sr-Latn.png" width="49%" alt="PadLink prikazuje kontroler, slušalice sa slabom baterijom i Chatpad"></a>
+  <a href="docs/images/devices-sr-Latn.png"><img src="docs/images/devices-sr-Latn.png" width="49%" alt="PadLink prikazuje kontroler, slušalice sa slabom baterijom i mini tastaturu"></a>
   <a href="docs/images/settings-sr-Latn.png"><img src="docs/images/settings-sr-Latn.png" width="49%" alt="Podešavanje jezika, provera drajvera i uputstvo za uparivanje"></a>
 </p>
 
@@ -71,6 +73,8 @@ Lokalna skripta kopira program u `~/.local/bin/padlink` i postavlja prečicu i i
 | `padlink` | Otvara pregled ili prikazuje postojeći prozor. |
 | `padlink --tray` | Pokreće program u sistemskoj traci. Ako okruženje ne podržava StatusNotifier, otvara prozor. |
 | `padlink --status` | Ispisuje dijagnostiku bez otvaranja prozora. |
+| `padlink --license` | Ispisuje ceo tekst licence GNU GPL verzije 3. |
+| `padlink --notices` | Ispisuje obaveštenja i licence drugih autora. |
 
 Ako `~/.local/bin` nije u promenljivoj `PATH`, koristi `~/.local/bin/padlink` ili pokreni PadLink iz menija aplikacija.
 
@@ -103,6 +107,19 @@ Ako [prijavljuješ problem](https://github.com/Kosava/PadLink/issues), navedi di
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 dbus-run-session -- cargo test --locked -- --include-ignored
+python3 tools/notices.py --check
 ```
 
 Testovi koriste privremeno sysfs stablo, izolovanu D-Bus sesiju i Slint softversko iscrtavanje. Proveravaju detekciju uređaja, stanje uparivanja, podatke o bateriji, dnevnik događaja, promenu jezika i rad jedne instance programa. Za snimke prozora na svih devet jezika postavi `PADLINK_SNAPSHOTS` na postojeći direktorijum pre pokretanja testova.
+
+Provera licenci koristi Python 3 i lokalni Cargo keš za `x86_64-unknown-linux-gnu`. Posle izmene zavisnosti pokreni `cargo fetch --locked --target x86_64-unknown-linux-gnu`, obnovi obaveštenja komandom `python3 tools/notices.py` i pregledaj izmene pre izrade programa.
+
+## Licenca i žigovi
+
+Autorska prava © 2027 pripadaju autorima projekta PadLink. Program možeš da menjaš i deliš pod uslovima [GNU opšte javne licence, isključivo verzije 3](LICENSE) (`GPL-3.0-only`). Program se pruža bez garancije u meri u kojoj zakon to dozvoljava.
+
+PadLink koristi [Slint pod licencom GPLv3](https://slint.dev/pricing). [Obaveštenja i licence drugih autora](THIRD-PARTY-NOTICES.txt) obuhvataju Rust biblioteke za Linux x86-64, uključujući alate za izradu i testiranje. Oba dokumenta su dostupna bez interneta u odeljku [O programu](docs/images/about-sr-Latn.png). Drajver xone i firmver adaptera instaliraju se zasebno, pod sopstvenim uslovima. PadLink ih ne sadrži.
+
+Ako nudiš gotov program za preuzimanje, obezbedi pristup kompletnom izvornom kodu te verzije, uključujući potreban kod zavisnosti i skripte za izradu i instalaciju. Pogledaj [odeljak 6 licence GPL](LICENSE#L245).
+
+Microsoft i Xbox su žigovi grupe kompanija Microsoft. Nazivi proizvoda služe za označavanje kompatibilnog hardvera. Ostali žigovi pripadaju svojim vlasnicima.

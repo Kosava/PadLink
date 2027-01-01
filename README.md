@@ -4,8 +4,10 @@
 
 Pair Xbox controllers and accessories on Linux, then check their battery levels and connection status from the system tray. PadLink uses the [xone driver](https://github.com/dlundqvist/xone) and a Microsoft Xbox Wireless Adapter.
 
+**PadLink is an independent, unofficial project.** It is not affiliated with, endorsed by or sponsored by Microsoft Corporation.
+
 <p align="center">
-  <a href="docs/images/devices-en.png"><img src="docs/images/devices-en.png" width="49%" alt="PadLink showing a controller, a headset with low battery and a Chatpad"></a>
+  <a href="docs/images/devices-en.png"><img src="docs/images/devices-en.png" width="49%" alt="PadLink showing a controller, a headset with low battery and a mini keyboard"></a>
   <a href="docs/images/settings-en.png"><img src="docs/images/settings-en.png" width="49%" alt="Settings with the language selector, driver checks and pairing instructions"></a>
 </p>
 
@@ -71,6 +73,8 @@ The [local PKGBUILD](arch/PKGBUILD) builds from the checkout and selects headers
 | `padlink` | Open the dashboard or bring the existing window forward. |
 | `padlink --tray` | Start in the system tray. If the desktop lacks StatusNotifier support, open the window. |
 | `padlink --status` | Print a diagnostic report without opening a window. |
+| `padlink --license` | Print the full GNU GPL version 3. |
+| `padlink --notices` | Print the third-party software notices. |
 
 If `~/.local/bin` is outside your `PATH`, use `~/.local/bin/padlink` or launch PadLink from the application menu.
 
@@ -103,6 +107,19 @@ If you [report an issue](https://github.com/Kosava/PadLink/issues), include your
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 dbus-run-session -- cargo test --locked -- --include-ignored
+python3 tools/notices.py --check
 ```
 
 The tests use a temporary sysfs tree, an isolated D-Bus session and Slint’s software renderer. They cover device detection, pairing state, battery reporting, the event log, language switching and single-instance behavior. To capture screenshots in all nine languages, set `PADLINK_SNAPSHOTS` to an existing directory before running the tests.
+
+The Python 3 check uses Cargo’s local cache for `x86_64-unknown-linux-gnu`. After changing dependencies, run `cargo fetch --locked --target x86_64-unknown-linux-gnu`, regenerate the notices with `python3 tools/notices.py` and review the changes before building.
+
+## License and trademarks
+
+Copyright © 2027 PadLink contributors. You may modify and redistribute PadLink under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). PadLink comes without warranty to the extent permitted by law.
+
+PadLink uses [Slint under its GPLv3 option](https://slint.dev/pricing). The [third-party notices](THIRD-PARTY-NOTICES.txt) cover the Rust dependencies for the Linux x86-64 build, including build and test tools. Both documents are available offline in [About](docs/images/about-en.png). The xone driver and adapter firmware are installed separately, under their own terms. Neither is included in PadLink.
+
+If you distribute downloadable binaries, provide access to the complete corresponding source for that exact build, including required dependency sources and build and installation scripts. See [section 6 of the GPL](LICENSE#L245).
+
+Microsoft and Xbox are trademarks of the Microsoft group of companies. Product names identify compatible hardware. All other trademarks belong to their respective owners.
